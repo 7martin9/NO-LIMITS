@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0f1b" />
+  <title>IMPOSTOR — Párty hra</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-view="setup">
+  <div class="player-color-ribbon" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Nastavení kola + sdílení hráči -->
+    <section id="view-setup" class="view">
+      <div class="setup-topbar">
+        <a href="../../index.html" class="hub-back-link" aria-label="Zpět na výběr her">
+          <span aria-hidden="true">←</span>
+          <span>Hry</span>
+        </a>
+        <div class="dropdown-wrap">
+          <button
+            type="button"
+            id="btn-setup-dropdown"
+            class="dropdown-trigger"
+            aria-expanded="false"
+            aria-controls="setup-dropdown-panel"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <span>Menu</span>
+            <span class="dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <div id="setup-dropdown-panel" class="dropdown-panel" hidden>
+            <button type="button" id="btn-open-history-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📜</span>
+              <span class="dropdown-item-text">
+                <strong>Historie kol</strong>
+                <small>Odehraná kola a rozdané tresty</small>
+              </span>
+              <span id="setup-history-badge" class="count-badge">0</span>
+            </button>
+            <button type="button" id="btn-open-stats-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📊</span>
+              <span class="dropdown-item-text">
+                <strong>Statistiky hráčů</strong>
+                <small>Výhry, impostor role a tresty</small>
+              </span>
+            </button>
+            <button type="button" id="btn-open-rules-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📖</span>
+              <span class="dropdown-item-text">
+                <strong>Pravidla</strong>
+                <small>Jak hrát Impostora</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <header class="setup-header">
+        <div class="brand-mark">IMPOSTOR</div>
+        <p class="brand-subtitle">Tajné slovo, skryté předání mobilu a hledání lháře ve skupině.</p>
+      </header>
+
+      <!-- Nastavení kola -->
+      <div class="card settings-card">
+        <div class="section-head">
+          <h2 class="section-title">Nastavení kola</h2>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Téma (balíček slov)</div>
+          <div id="topic-pills" class="pill-grid"></div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Počet impostorů</div>
+          <div class="segmented-2">
+            <button type="button" class="seg-btn is-active" data-impostor-count="1">1 impostor</button>
+            <button type="button" id="btn-impostor-2" class="seg-btn" data-impostor-count="2">2 impostorové (5+)</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Nápověda pro impostora</div>
+          <div class="segmented-2">
+            <button type="button" class="seg-btn is-active" data-hint-mode="theme">Ukázat téma</button>
+            <button type="button" class="seg-btn" data-hint-mode="none">Bez nápovědy</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Když skupina netrefí impostora</div>
+          <div class="segmented-2">
+            <button type="button" class="seg-btn is-active" data-miss-mode="wrong-voters">Špatně hlasující</button>
+            <button type="button" class="seg-btn" data-miss-mode="whole-table">Celý stůl</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Trest pro abstinenta</div>
+          <div class="segmented-3">
+            <button type="button" class="seg-btn is-active" data-abstinent-penalty="nealko">Nealko</button>
+            <button type="button" class="seg-btn" data-abstinent-penalty="sharp">Ostrý shot</button>
+            <button type="button" class="seg-btn" data-abstinent-penalty="curse">Prokletí</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sdílený seznam hráčů -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Hráči (sdílený seznam)</h2>
+            <p class="section-sub">Klepni na štítek pro přepnutí alkohol / abstinent</p>
+          </div>
+          <span id="setup-player-count" class="count-badge">0 hráčů</span>
+        </div>
+
+        <form id="player-form" class="player-form" autocomplete="off">
+          <input
+            id="player-name-input"
+            class="text-input"
+            type="text"
+            maxlength="24"
+            placeholder="Jméno hráče (např. Jana)"
+            aria-label="Jméno hráče"
+          />
+          <button type="submit" class="btn btn-add">Přidat</button>
+        </form>
+        <p id="setup-error" class="inline-error" hidden></p>
+
+        <ul id="setup-player-list" class="player-list"></ul>
+        <p id="setup-empty-hint" class="empty-hint">
+          Přidej aspoň 3 hráče (seznam se automaticky sdílí s hrou NO LIMITS).
+        </p>
+      </div>
+
+      <div class="setup-footer">
+        <button type="button" id="btn-start-round" class="btn btn-primary btn-primary-lg" disabled>
+          Spustit kolo
+        </button>
+      </div>
+    </section>
+
+    <!-- Fáze 1: Tajné předání telefonu (pass-and-play) -->
+    <section id="view-reveal" class="view" hidden>
+      <header class="topbar">
+        <span id="reveal-progress-pill" class="turn-pill">Předávání · 1/5</span>
+        <div class="topbar-actions">
+          <button type="button" id="btn-open-menu-reveal" class="icon-btn" aria-label="Menu kola">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="player-spotlight">
+        <div class="spotlight-top">
+          <div id="reveal-avatar" class="avatar avatar-lg">A</div>
+          <div class="spotlight-info">
+            <div class="spotlight-label">U telefonu</div>
+            <h1 id="reveal-player-name" class="spotlight-name">—</h1>
+          </div>
+          <span id="reveal-abstinent-badge" class="mode-badge" hidden>🥤 Abstinent</span>
+        </div>
+      </div>
+
+      <!-- Skrytá obrazovka před odhalením -->
+      <article id="reveal-hidden-card" class="role-card is-hidden">
+        <div class="role-icon" aria-hidden="true">🙈</div>
+        <h2 class="role-title">Skrytá role</h2>
+        <p id="reveal-handover-text" class="role-desc">
+          Předej mobil hráči a zkontroluj, že se nikdo jiný nedívá.
+        </p>
+      </article>
+
+      <!-- Odhalená role -->
+      <article id="reveal-shown-card" class="role-card" hidden>
+        <div id="role-badge" class="role-badge">Tajné slovo</div>
+        <div id="role-icon" class="role-icon" aria-hidden="true">🔐</div>
+        <h2 id="role-main-text" class="role-word">—</h2>
+        <p id="role-sub-text" class="role-desc">—</p>
+        <div id="role-extra-pill" class="role-extra-pill" hidden></div>
+      </article>
+
+      <div class="action-deck">
+        <button type="button" id="btn-show-role" class="btn btn-primary btn-primary-lg">
+          Ukázat pro hráče
+        </button>
+        <button type="button" id="btn-hide-next" class="btn btn-done-lg" hidden>
+          Skrýt a předat dál
+        </button>
+      </div>
+    </section>
+
+    <!-- Fáze 2: Diskuze / kolo otázek -->
+    <section id="view-discuss" class="view" hidden>
+      <header class="topbar">
+        <span class="turn-pill is-neutral">Fáze · Diskuze</span>
+        <div class="topbar-actions">
+          <button type="button" id="btn-open-menu-discuss" class="icon-btn" aria-label="Menu kola">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="card starter-card">
+        <div class="starter-label">Doporučený první hráč</div>
+        <div class="starter-row">
+          <div id="discuss-starter-avatar" class="avatar avatar-lg">A</div>
+          <div class="starter-info">
+            <strong id="discuss-starter-name">—</strong>
+            <span id="discuss-meta-text">1 impostor · 5 hráčů</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card timer-card">
+        <div class="timer-display" id="timer-display">2:00</div>
+        <div class="timer-presets">
+          <button type="button" class="mini-pill" data-timer-set="90">1:30</button>
+          <button type="button" class="mini-pill is-active" data-timer-set="120">2:00</button>
+          <button type="button" class="mini-pill" data-timer-set="180">3:00</button>
+          <button type="button" class="mini-pill" id="btn-timer-add">+30 s</button>
+        </div>
+        <div class="timer-actions">
+          <button type="button" id="btn-timer-toggle" class="btn btn-secondary">Spustit časovač</button>
+          <button type="button" id="btn-timer-reset" class="btn btn-ghost">Reset</button>
+        </div>
+      </div>
+
+      <div class="card tips-card">
+        <h2 class="section-title">Jak se ptát</h2>
+        <p class="section-sub">
+          Každý řekne krátkou nápovědu nebo položí otázku. Buďte dost konkrétní, aby vám věřili ostatní — ale ne tak moc, aby impostor hned poznal tajné slovo.
+        </p>
+      </div>
+
+      <div class="action-deck">
+        <button type="button" id="btn-go-vote" class="btn btn-primary btn-primary-lg">
+          Hlasování a vyhodnocení →
+        </button>
+        <button type="button" id="btn-direct-reveal" class="btn btn-secondary">
+          Odhalit impostora rovnou
+        </button>
+      </div>
+    </section>
+
+    <!-- Fáze 3: Hlasování a vyhodnocení -->
+    <section id="view-vote" class="view" hidden>
+      <header class="topbar">
+        <button type="button" id="btn-back-to-discuss" class="icon-btn">
+          <span>← Diskuze</span>
+        </button>
+        <span id="vote-step-pill" class="turn-pill is-neutral">Hlasování</span>
+      </header>
+
+      <!-- Krok 3a: Výběr podezřelých -->
+      <div id="vote-step-suspect" class="vote-step-panel">
+        <div class="card">
+          <h2 id="vote-suspect-title" class="section-title">Na koho padlo podezření?</h2>
+          <p id="vote-suspect-sub" class="section-sub">Vyber hráče, kterého skupina podezírá jako impostora.</p>
+          <div id="suspect-list" class="pick-list"></div>
+        </div>
+
+        <div class="action-deck">
+          <button type="button" id="btn-confirm-suspect" class="btn btn-primary btn-primary-lg" disabled>
+            Vyhodnotit podezření
+          </button>
+          <button type="button" id="btn-reveal-from-vote" class="btn btn-secondary">
+            Odhalit impostora rovnou
+          </button>
+        </div>
+      </div>
+
+      <!-- Krok 3b: Poslední tip impostora (když byl chycen) -->
+      <div id="vote-step-last-guess" class="vote-step-panel" hidden>
+        <div class="card verdict-preview is-caught">
+          <div class="verdict-icon" aria-hidden="true">🎯</div>
+          <h2 class="section-title">Trefili jste impostora!</h2>
+          <div id="caught-impostor-chips" class="chip-row"></div>
+          <p class="section-sub">
+            Impostor má šanci na <strong>poslední tip tajného slova</strong> pro snížení trestu na polovinu. Až tipne nahlas, odhal slovo níže.
+          </p>
+        </div>
+
+        <div class="card guess-word-card">
+          <div class="setting-label">Tajné slovo kola</div>
+          <div id="guess-secret-hidden" class="secret-masked">••••••••</div>
+          <div id="guess-secret-word" class="secret-revealed" hidden>—</div>
+          <button type="button" id="btn-peek-secret" class="btn btn-secondary">
+            Odhalit tajné slovo
+          </button>
+        </div>
+
+        <div class="action-deck">
+          <button type="button" id="btn-guess-hit" class="btn btn-done-lg" disabled>
+            ✓ Uhodl slovo (snížený trest: ½)
+          </button>
+          <button type="button" id="btn-guess-miss" class="btn btn-danger-lg" disabled>
+            ✗ Neuhodl slovo (plný trest)
+          </button>
+        </div>
+      </div>
+
+      <!-- Krok 3c: Kdo hlasoval špatně (když skupina netrefila v režimu špatně hlasující) -->
+      <div id="vote-step-wrong-voters" class="vote-step-panel" hidden>
+        <div class="card verdict-preview is-escaped">
+          <div class="verdict-icon" aria-hidden="true">🕵️</div>
+          <h2 class="section-title">Vedle! Impostor unikl</h2>
+          <div id="escaped-impostor-chips" class="chip-row"></div>
+          <p class="section-sub">
+            Označ hráče, kteří hlasovali špatně. Každý označený dostane trest podle svého režimu (alkohol / abstinent).
+          </p>
+          <button type="button" id="btn-select-all-non-impostors" class="text-link">
+            Označit všechny kromě impostora
+          </button>
+          <div id="wrong-voters-list" class="pick-list"></div>
+        </div>
+
+        <div class="action-deck">
+          <button type="button" id="btn-confirm-wrong-voters" class="btn btn-primary btn-primary-lg" disabled>
+            Rozdat tresty a uložit kolo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fáze 4: Výsledek kola -->
+    <section id="view-result" class="view" hidden>
+      <div id="result-hero" class="winner-hero">
+        <div id="result-icon" class="winner-crown" aria-hidden="true">🏆</div>
+        <div id="result-eyebrow" class="winner-title">Vyhodnocení kola</div>
+        <h1 id="result-headline" class="winner-names">—</h1>
+        <p id="result-sub" class="winner-meta">—</p>
+      </div>
+
+      <div class="card">
+        <div class="result-word-row">
+          <div>
+            <div class="setting-label">Tajné slovo</div>
+            <div id="result-secret-word" class="result-secret-word">—</div>
+          </div>
+          <span id="result-topic-badge" class="count-badge">—</span>
+        </div>
+        <div class="sheet-divider"></div>
+        <div class="setting-label" style="margin-bottom: 8px;">Impostor</div>
+        <div id="result-impostor-list" class="chip-row"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Rozdané tresty</h2>
+        </div>
+        <div id="result-penalties-list" class="scoreboard-list"></div>
+      </div>
+
+      <div class="footer-stack">
+        <button type="button" id="btn-new-round" class="btn btn-primary btn-primary-lg">
+          ↻ Nové kolo (zamíchat role i slovo)
+        </button>
+        <button type="button" id="btn-undo-eval" class="btn btn-secondary">
+          ↶ Zpět (vrátit vyhodnocení)
+        </button>
+        <button type="button" id="btn-result-setup" class="btn btn-ghost">
+          Nastavení kola a hráči
+        </button>
+      </div>
+    </section>
+
+    <!-- Podstránka: Statistiky hráčů -->
+    <section id="view-stats" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Statistiky hráčů</h1>
+        <button type="button" id="btn-close-stats" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+      <div id="stats-list" class="scoreboard-list"></div>
+      <div id="stats-empty" class="card empty-state" hidden>
+        <div class="empty-state-icon">📊</div>
+        <p>Zatím nebylo odehráno žádné kolo. Až jedno vyhodnotíte, uvidíte tu výhry i tresty.</p>
+      </div>
+    </section>
+
+    <!-- Podstránka: Historie kol -->
+    <section id="view-history" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Historie kol</h1>
+        <button type="button" id="btn-close-history" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="card empty-state" hidden>
+        <div class="empty-state-icon">📜</div>
+        <p>Zatím tu není žádné odehrané kolo.</p>
+      </div>
+      <div id="history-danger-zone" class="footer-stack" hidden>
+        <button type="button" id="btn-hold-clear-history" class="hold-btn">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro smazání celé historie</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: tlačítko drž 2 sekundy.</p>
+      </div>
+    </section>
+
+    <!-- Podstránka: Pravidla -->
+    <section id="view-rules" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Pravidla · Impostor</h1>
+        <button type="button" id="btn-close-rules" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">1. Rozdání rolí (pass-and-play)</h2>
+        <p class="rules-detail-text">
+          Hra náhodně vybere <strong>1 impostora</strong> (od 5 hráčů můžeš zapnout i <strong>2 impostory</strong>) a jedno tajné slovo z vybraného tématu. Hráči si po jednom předávají mobil: nejdřív je role skrytá, pak ji hráč zobrazí tlačítkem <em>Ukázat</em>, zapamatuje si slovo (nebo že je impostor) a dá <em>Skrýt a předat dál</em>.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">2. Diskuze a otázky</h2>
+        <p class="rules-detail-text">
+          Po odhalení všech rolí se hráči baví krátkými otázkami nebo jednoslovnými nápovědami. Běžní hráči se snaží ověřit, kdo zná tajné slovo, ale nesmí ho prozradit moc přímo. Impostor se snaží zapadnout a odhadnout, o jaké slovo jde.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">3. Hlasování a poslední tip</h2>
+        <ul class="rules-bullet-list">
+          <li><strong>Trefili jste impostora:</strong> trest bere impostor. Může ještě zkusit <strong>poslední tip</strong> tajného slova — pokud uhodne, trest se mu sníží na polovinu (0,5 panáku / mírnější alternativa).</li>
+          <li><strong>Netrefili jste impostora:</strong> vyhrává impostor. Trest berou buď hráči, kteří <em>hlasovali špatně</em>, nebo <em>celý stůl</em> mimo impostora (podle nastavení kola).</li>
+        </ul>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">4. Alkohol vs. abstinent</h2>
+        <p class="rules-detail-text">
+          U každého hráče si přepneš štítek <strong>🥃 Alkohol</strong> nebo <strong>🥤 Abstinent</strong>. Tresty se vždy automaticky počítají a zapisují podle tohoto nastavení (alkoholický panák, nebo zvolená alternativa: <em>Nealko panák</em>, <em>Ostrý shot</em>, <em>Prokletí / úkol</em>). Seznam hráčů se sdílí s hrou NO LIMITS.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sheet: Menu během kola -->
+  <div id="modal-round-menu" class="modal-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="round-menu-title">
+      <div class="sheet-header">
+        <h2 id="round-menu-title" class="sheet-title">Menu kola</h2>
+        <button type="button" class="sheet-close" data-close-modal="modal-round-menu" aria-label="Zavřít">×</button>
+      </div>
+
+      <button type="button" id="btn-open-history-menu" class="btn btn-secondary">
+        📜 Historie kol
+        <span id="menu-history-badge" class="count-badge">0</span>
+      </button>
+      <button type="button" id="btn-open-stats-menu" class="btn btn-secondary">
+        📊 Statistiky hráčů
+      </button>
+      <button type="button" id="btn-open-rules-menu" class="btn btn-secondary">
+        📖 Pravidla hry
+      </button>
+      <a href="../../index.html" class="btn btn-ghost menu-hub-link">
+        ← Zpět na výběr her
+      </a>
+
+      <div class="sheet-divider"></div>
+
+      <div class="danger-zone">
+        <button type="button" id="btn-hold-abort-round" class="hold-btn">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro zrušení kola</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: vrátí tě na nastavení kola bez uložení.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../shared/players.js"></script>
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

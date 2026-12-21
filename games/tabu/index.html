@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0f1b" />
+  <title>Zakázaná slova (Tabu) — Párty hra</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-view="setup">
+  <div class="player-color-ribbon" aria-hidden="true"></div>
+  <div class="timer-top-track" aria-hidden="true">
+    <div id="timer-top-fill" class="timer-top-fill"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Nastavení hry + sdílení hráči -->
+    <section id="view-setup" class="view">
+      <div class="setup-topbar">
+        <a href="../../index.html" class="hub-back-link" aria-label="Zpět na výběr her">
+          <span aria-hidden="true">←</span>
+          <span>Hry</span>
+        </a>
+        <div class="dropdown-wrap">
+          <button
+            type="button"
+            id="btn-setup-dropdown"
+            class="dropdown-trigger"
+            aria-expanded="false"
+            aria-controls="setup-dropdown-panel"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <span>Menu</span>
+            <span class="dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <div id="setup-dropdown-panel" class="dropdown-panel" hidden>
+            <button type="button" id="btn-open-history-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📜</span>
+              <span class="dropdown-item-text">
+                <strong>Historie kol</strong>
+                <small>Tresty, body a chycené fauly</small>
+              </span>
+              <span id="setup-history-badge" class="count-badge">0</span>
+            </button>
+            <button type="button" id="btn-open-stats-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📊</span>
+              <span class="dropdown-item-text">
+                <strong>Statistiky hráčů</strong>
+                <small>Uhádnutí, fauly, načapání i tresty</small>
+              </span>
+            </button>
+            <button type="button" id="btn-open-rules-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📖</span>
+              <span class="dropdown-item-text">
+                <strong>Pravidla</strong>
+                <small>Jak hrát Zakázaná slova</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <header class="setup-header">
+        <div class="brand-mark">ZAKÁZANÁ SLOVA</div>
+        <p class="brand-subtitle">Tabu pro párty partu. Popiš pojem a vyhni se všem 4 zakázaným slovům!</p>
+      </header>
+
+      <!-- Nastavení -->
+      <div class="card settings-card">
+        <div class="section-head">
+          <h2 class="section-title">Nastavení kola</h2>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Téma balíčku</div>
+          <div id="topic-pills" class="pill-grid"></div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Délka tahu</div>
+          <div class="segmented-3">
+            <button type="button" class="seg-btn" data-duration="30">30 s</button>
+            <button type="button" class="seg-btn is-active" data-duration="45">45 s</button>
+            <button type="button" class="seg-btn" data-duration="60">60 s</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Režim hry</div>
+          <div class="segmented-2">
+            <button type="button" class="seg-btn is-active" data-game-mode="ffa">Každý sám</button>
+            <button type="button" class="seg-btn" data-game-mode="teams">Týmy (A vs B)</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Při faulu (zakázané slovo)</div>
+          <div class="segmented-2">
+            <button type="button" class="seg-btn is-active" data-foul-mode="end-turn">Konec tahu hned</button>
+            <button type="button" class="seg-btn" data-foul-mode="continue">+1 trest a dál</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Přeskočení karty</div>
+          <div class="segmented-3">
+            <button type="button" class="seg-btn is-active" data-skip-mode="limited">2 zdarma</button>
+            <button type="button" class="seg-btn" data-skip-mode="penalty">Za +½ trestu</button>
+            <button type="button" class="seg-btn" data-skip-mode="none">Zakázat</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Trest pro abstinenta</div>
+          <div class="segmented-3">
+            <button type="button" class="seg-btn is-active" data-abstinent-penalty="nealko">Nealko</button>
+            <button type="button" class="seg-btn" data-abstinent-penalty="sharp">Ostrý shot</button>
+            <button type="button" class="seg-btn" data-abstinent-penalty="curse">Prokletí</button>
+          </div>
+        </div>
+
+        <div class="setting-row-switch">
+          <div>
+            <div class="setting-label" style="margin-bottom:2px;">Zvuk a vibrace časovače</div>
+            <div class="setting-hint">Jemné pípání v posledních 5 s a signál konce</div>
+          </div>
+          <button type="button" id="btn-toggle-sound" class="switch-btn is-on" aria-pressed="true">
+            Zapnuto
+          </button>
+        </div>
+      </div>
+
+      <!-- Sdílení hráči -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Hráči (sdílený seznam)</h2>
+            <p id="setup-players-sub" class="section-sub">Klepni na štítek pro alkohol / abstinent</p>
+          </div>
+          <span id="setup-player-count" class="count-badge">0 hráčů</span>
+        </div>
+
+        <form id="player-form" class="player-form" autocomplete="off">
+          <input
+            id="player-name-input"
+            class="text-input"
+            type="text"
+            maxlength="24"
+            placeholder="Jméno hráče (např. Jana)"
+            aria-label="Jméno hráče"
+          />
+          <button type="submit" class="btn btn-add">Přidat</button>
+        </form>
+        <p id="setup-error" class="inline-error" hidden></p>
+
+        <ul id="setup-player-list" class="player-list"></ul>
+        <p id="setup-empty-hint" class="empty-hint">
+          Přidej aspoň 2 hráče (u týmů aspoň 2 v každém týmu pro nejlepší zábavu).
+        </p>
+      </div>
+
+      <div class="setup-footer">
+        <button type="button" id="btn-start-game" class="btn btn-primary btn-primary-lg" disabled>
+          Spustit hru
+        </button>
+      </div>
+    </section>
+
+    <!-- Příprava tahu: předání telefonu a hlídač -->
+    <section id="view-ready" class="view" hidden>
+      <header class="topbar">
+        <span id="ready-round-pill" class="turn-pill">Kolo 1 · 1/6</span>
+        <div class="topbar-actions">
+          <button type="button" id="btn-open-menu-ready" class="icon-btn" aria-label="Menu hry">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="ready-team-scorebar" class="team-scorebar" hidden>
+        <div class="team-score-chip team-a">
+          <span>Tým A</span>
+          <strong id="ready-score-a">0</strong>
+        </div>
+        <div class="team-score-chip team-b">
+          <span>Tým B</span>
+          <strong id="ready-score-b">0</strong>
+        </div>
+      </div>
+
+      <div class="player-spotlight">
+        <div class="spotlight-top">
+          <div id="ready-avatar" class="avatar avatar-lg">A</div>
+          <div class="spotlight-info">
+            <div class="spotlight-label">Popisuje</div>
+            <h1 id="ready-player-name" class="spotlight-name">—</h1>
+          </div>
+          <span id="ready-team-badge" class="team-pill" hidden>Tým A</span>
+        </div>
+        <div class="ready-meta-row">
+          <span id="ready-mode-badge" class="mode-badge">🥃 Alkohol</span>
+          <span id="ready-guardian-chip" class="guardian-chip">👀 Hlídač: —</span>
+        </div>
+      </div>
+
+      <div class="card ready-card">
+        <div class="ready-icon" aria-hidden="true">🗣️</div>
+        <h2 class="ready-title">Připrav se na tah!</h2>
+        <p id="ready-desc" class="ready-desc">
+          Až budou ostatní připraveni hádat a hlídač kouká na zakázaná slova, spusť odpočet.
+        </p>
+        <div class="ready-rules-pills">
+          <span id="ready-pill-time" class="mini-tag">⏱ 45 s</span>
+          <span id="ready-pill-topic" class="mini-tag">🎲 Mix</span>
+          <span id="ready-pill-foul" class="mini-tag">✕ Konec tahu</span>
+        </div>
+      </div>
+
+      <div class="action-deck">
+        <button type="button" id="btn-start-turn" class="btn btn-done-lg">
+          ▶ Spustit odpočet
+        </button>
+      </div>
+    </section>
+
+    <!-- Aktivní tah: velký časovač + karta + ovládání -->
+    <section id="view-play" class="view" hidden>
+      <header class="play-topbar">
+        <div class="play-timer-wrap">
+          <span id="play-timer-display" class="play-timer">45</span>
+          <span class="play-timer-unit">s</span>
+        </div>
+        <div class="play-top-actions">
+          <button type="button" id="btn-play-undo" class="icon-btn" disabled title="Vrátit poslední kartu" aria-label="Zpět">
+            ↶ Zpět
+          </button>
+          <button type="button" id="btn-play-pause" class="icon-btn" title="Pauza" aria-label="Pauza">
+            ⏸
+          </button>
+        </div>
+      </header>
+
+      <div class="play-strip">
+        <div class="play-who">
+          <span id="play-player-dot" class="mini-dot"></span>
+          <strong id="play-player-name">—</strong>
+          <span id="play-guardian-label" class="play-guardian">· Hlídač: —</span>
+        </div>
+        <div class="play-tally">
+          <span class="tally-hit">✓ <b id="tally-guessed">0</b></span>
+          <span class="tally-foul">✕ <b id="tally-fouls">0</b></span>
+          <span class="tally-skip">↷ <b id="tally-skips">0</b></span>
+        </div>
+      </div>
+
+      <article id="tabu-card" class="tabu-card">
+        <div class="tabu-target-zone">
+          <span id="card-topic-badge" class="card-topic-badge">Téma</span>
+          <h1 id="card-target-word" class="card-target-word">—</h1>
+        </div>
+        <div class="tabu-forbidden-zone">
+          <div class="forbidden-label">Zakázaná slova (neříkat ani tvar!)</div>
+          <ul id="card-forbidden-list" class="forbidden-list"></ul>
+        </div>
+      </article>
+
+      <div class="action-deck">
+        <button type="button" id="btn-action-guessed" class="btn btn-action-guessed">
+          ✓ Uhádnuto (+1)
+        </button>
+        <div class="action-row-2">
+          <button type="button" id="btn-action-foul" class="btn btn-action-foul">
+            <span>✕ Faul</span>
+            <span id="btn-foul-sub" class="btn-sublabel">Zakázané slovo</span>
+          </button>
+          <button type="button" id="btn-action-skip" class="btn btn-action-skip">
+            <span>↷ Přeskočit</span>
+            <span id="btn-skip-sub" class="btn-sublabel">Zbývají 2</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Souhrn tahu -->
+    <section id="view-summary" class="view" hidden>
+      <div id="summary-hero" class="winner-hero">
+        <div id="summary-icon" class="winner-crown" aria-hidden="true">⏰</div>
+        <div id="summary-eyebrow" class="winner-title">Konec tahu</div>
+        <h1 id="summary-headline" class="winner-names">—</h1>
+        <p id="summary-sub" class="winner-meta">—</p>
+      </div>
+
+      <div id="summary-team-scorebar" class="team-scorebar" hidden>
+        <div class="team-score-chip team-a">
+          <span>Tým A</span>
+          <strong id="summary-score-a">0</strong>
+        </div>
+        <div class="team-score-chip team-b">
+          <span>Tým B</span>
+          <strong id="summary-score-b">0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="summary-stats-grid">
+          <div class="stat-pill is-done">
+            <span id="sum-guessed" class="stat-val">0</span>
+            <span class="stat-lbl">Uhádnuto</span>
+          </div>
+          <div class="stat-pill is-foul">
+            <span id="sum-fouls" class="stat-val">0</span>
+            <span class="stat-lbl">Fauly</span>
+          </div>
+          <div class="stat-pill is-skip">
+            <span id="sum-skips" class="stat-val">0</span>
+            <span class="stat-lbl">Přeskočeno</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Trest za tah</h2>
+        </div>
+        <div id="summary-penalty-box" class="penalty-box">—</div>
+      </div>
+
+      <div id="summary-events-card" class="card">
+        <div class="section-head">
+          <h2 class="section-title">Průběh karet</h2>
+        </div>
+        <div id="summary-events-list" class="events-list"></div>
+      </div>
+
+      <div class="footer-stack">
+        <button type="button" id="btn-next-turn" class="btn btn-primary btn-primary-lg">
+          Další hráč →
+        </button>
+        <button type="button" id="btn-summary-undo" class="btn btn-secondary">
+          ↶ Zpět (vrátit vyhodnocení tahu)
+        </button>
+        <button type="button" id="btn-new-round-reset" class="btn btn-ghost">
+          ↻ Nové kolo (zamíchat karty)
+        </button>
+      </div>
+    </section>
+
+    <!-- Podstránka: Statistiky hráčů -->
+    <section id="view-stats" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Statistiky hráčů</h1>
+        <button type="button" id="btn-close-stats" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+      <div id="stats-list" class="scoreboard-list"></div>
+      <div id="stats-empty" class="card empty-state" hidden>
+        <div class="empty-state-icon">📊</div>
+        <p>Zatím nebyl odehrán žádný tah. Po prvním kole se tu objeví uhodnutí, fauly, načapání i tresty.</p>
+      </div>
+    </section>
+
+    <!-- Podstránka: Historie kol -->
+    <section id="view-history" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Historie tahů</h1>
+        <button type="button" id="btn-close-history" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="card empty-state" hidden>
+        <div class="empty-state-icon">📜</div>
+        <p>Zatím tu není žádný uložený tah.</p>
+      </div>
+      <div id="history-danger-zone" class="footer-stack" hidden>
+        <button type="button" id="btn-hold-clear-history" class="hold-btn">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro smazání celé historie</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: tlačítko drž 2 sekundy.</p>
+      </div>
+    </section>
+
+    <!-- Podstránka: Pravidla -->
+    <section id="view-rules" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Pravidla · Zakázaná slova</h1>
+        <button type="button" id="btn-close-rules" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">1. Průběh tahu</h2>
+        <p class="rules-detail-text">
+          Hráč na řadě dostane cílový pojem a <strong>4 zakázaná slova</strong>. V časovém limitu (30, 45 nebo 60 s) pojem popisuje ostatním tak, aby ho co nejrychleji uhodli. Nesmí říct žádné zakázané slovo ani jeho tvar/kořen či ukazovat rukou.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">2. Hlídač a fauly</h2>
+        <p class="rules-detail-text">
+          Určený <strong>hlídač</strong> (další hráč nebo soupeř z opačného týmu) sleduje displej a chytá fauly. Když zmáčkne <strong>Faul</strong>, odpočet se na moment pozastaví a zaznamená se, <em>kdo koho načapal</em>. Podle nastavení buď tah hned končí, nebo pokračuje s +1 trestem.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">3. Uhádnuto a přeskočení</h2>
+        <ul class="rules-bullet-list">
+          <li><strong>Uhádnuto (+1):</strong> přičte bod hráči (nebo týmu) a hned skočí na další kartu.</li>
+          <li><strong>Přeskočit:</strong> podle nastavení buď <em>2 karty zdarma</em>, <em>za +½ trestu</em>, nebo úplně zakázáno.</li>
+          <li><strong>Prázdný tah:</strong> když hráč neuhodne nic a nemá ani faul, bere 1 trest za neuhodnuté kolo.</li>
+        </ul>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">4. Alkohol vs. abstinent</h2>
+        <p class="rules-detail-text">
+          Seznam hráčů je sdílený s hrami <em>NO LIMITS</em> a <em>Impostor</em>. U každého hráče je přepínač <strong>🥃 Alkohol</strong> / <strong>🥤 Abstinent</strong> — tresty se vždy automaticky počítají podle jeho režimu (panák vs. nealko / ostrý shot / prokletí).
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sheet: Kdo načapal faul? -->
+  <div id="modal-foul-catcher" class="modal-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="foul-catcher-title">
+      <div class="sheet-header">
+        <h2 id="foul-catcher-title" class="sheet-title">✕ Faul! Kdo načapal?</h2>
+        <button type="button" id="btn-cancel-foul" class="sheet-close" aria-label="Zrušit">×</button>
+      </div>
+      <p class="section-sub" style="margin-top:-6px;">Odpočet je pozastavený. Vyber hlídače, který zakázané slovo zachytil:</p>
+      <div id="foul-catcher-list" class="pick-list"></div>
+      <button type="button" id="btn-foul-no-catcher" class="btn btn-secondary">
+        Nikdo konkrétní (zapsat faul)
+      </button>
+    </div>
+  </div>
+
+  <!-- Sheet: Menu během hry -->
+  <div id="modal-game-menu" class="modal-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
+      <div class="sheet-header">
+        <h2 id="game-menu-title" class="sheet-title">Menu hry</h2>
+        <button type="button" class="sheet-close" data-close-modal="modal-game-menu" aria-label="Zavřít">×</button>
+      </div>
+
+      <button type="button" id="btn-open-history-menu" class="btn btn-secondary">
+        📜 Historie tahů
+        <span id="menu-history-badge" class="count-badge">0</span>
+      </button>
+      <button type="button" id="btn-open-stats-menu" class="btn btn-secondary">
+        📊 Statistiky hráčů
+      </button>
+      <button type="button" id="btn-open-rules-menu" class="btn btn-secondary">
+        📖 Pravidla hry
+      </button>
+      <a href="../../index.html" class="btn btn-ghost menu-hub-link">
+        ← Zpět na výběr her
+      </a>
+
+      <div class="sheet-divider"></div>
+
+      <div class="danger-zone">
+        <button type="button" id="btn-hold-reset-game" class="hold-btn">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro reset rozehrané hry</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: vrátí tě na nastavení bez ztráty historie.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../shared/players.js"></script>
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

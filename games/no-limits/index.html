@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0f1b" />
+  <title>NO LIMITS — Párty hra</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-level="easy" data-view="setup">
+  <div class="player-color-ribbon" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Úvod / nastavení hráčů -->
+    <section id="view-setup" class="view">
+      <div class="setup-topbar">
+        <a href="../../index.html" class="hub-back-link" aria-label="Zpět na výběr her">
+          <span aria-hidden="true">←</span>
+          <span>Hry</span>
+        </a>
+        <div class="dropdown-wrap">
+          <button
+            type="button"
+            id="btn-setup-dropdown"
+            class="dropdown-trigger"
+            aria-expanded="false"
+            aria-controls="setup-dropdown-panel"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <span>Menu</span>
+            <span class="dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <div id="setup-dropdown-panel" class="dropdown-panel" hidden>
+            <button type="button" id="btn-open-history-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📜</span>
+              <span class="dropdown-item-text">
+                <strong>Historie her</strong>
+                <small>Dohrané večery a výsledky</small>
+              </span>
+              <span id="setup-history-badge" class="count-badge">0</span>
+            </button>
+            <button type="button" id="btn-open-rules-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📖</span>
+              <span class="dropdown-item-text">
+                <strong>Pravidla</strong>
+                <small>Podrobný popis celé hry</small>
+              </span>
+            </button>
+            <button type="button" id="btn-open-tasks-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">🎯</span>
+              <span class="dropdown-item-text">
+                <strong>Seznam úkolů</strong>
+                <small>Všechny úkoly podle náročnosti</small>
+              </span>
+              <span id="setup-tasks-badge" class="count-badge">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <header class="setup-header">
+        <div class="brand-mark">NO LIMITS</div>
+        <p class="brand-subtitle">Jednoduchá párty hra na mobil. Zadejte hráče a můžete začít.</p>
+      </header>
+
+      <div class="card">
+        <div class="rules-grid">
+          <div class="rule-chip easy">
+            <strong>2× Lehký</strong>
+            <span>½ panáku</span>
+          </div>
+          <div class="rule-chip medium">
+            <strong>2× Střední</strong>
+            <span>1 panák</span>
+          </div>
+          <div class="rule-chip hard">
+            <strong>1× Těžký</strong>
+            <span>2 panáky</span>
+          </div>
+        </div>
+        <p class="rules-note">
+          Po celých kolech (všichni stejnou úroveň): 2× lehký, 2× střední, 1× těžký. Každý má <strong>1 život na přeskočení</strong> (nelze u těžké) a <strong class="note-reroll">3 životy na protočení</strong>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Hráči</h2>
+          <span id="setup-player-count" class="count-badge">0 hráčů</span>
+        </div>
+
+        <form id="player-form" class="player-form" autocomplete="off">
+          <input
+            id="player-name-input"
+            class="text-input"
+            type="text"
+            maxlength="24"
+            placeholder="Jméno hráče (např. Jana)"
+            aria-label="Jméno hráče"
+          />
+          <button type="submit" class="btn btn-add">Přidat</button>
+        </form>
+        <p id="setup-error" class="inline-error" hidden></p>
+
+        <ul id="setup-player-list" class="player-list"></ul>
+        <p id="setup-empty-hint" class="empty-hint">
+          Přidej aspoň 2 hráče (ideálně třeba 7 jako na pořádné párty).
+        </p>
+
+        <div class="setup-tools">
+          <button type="button" id="btn-clear-draft" class="text-link" hidden>Vymazat seznam</button>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <button type="button" id="btn-start-game" class="btn btn-primary btn-primary-lg" disabled>
+          Spustit hru
+        </button>
+      </div>
+    </section>
+
+    <!-- Aktivní hra -->
+    <section id="view-game" class="view" hidden>
+      <header class="topbar">
+        <div class="topbar-left">
+          <span id="game-turn-pill" class="turn-pill">Tah 1</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-undo" class="icon-btn" disabled title="Vrátit poslední tah" aria-label="Zpět">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14L4 9l5-5" />
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+            </svg>
+            <span>Zpět</span>
+          </button>
+          <button type="button" id="btn-open-scores" class="icon-btn" title="Skóre hráčů" aria-label="Skóre hráčů">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Skóre</span>
+          </button>
+          <button type="button" id="btn-open-menu" class="icon-btn" title="Menu hry" aria-label="Menu hry">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="cycle-card" aria-label="Cyklus úrovní">
+        <div class="cycle-header">
+          <span>Cyklus kol (všichni stejně)</span>
+          <strong id="cycle-step-label">Kolo 1/5 · Lehký (0,5 panáku)</strong>
+        </div>
+        <div id="cycle-steps" class="cycle-steps"></div>
+      </div>
+
+      <div class="player-spotlight">
+        <div class="spotlight-top">
+          <div id="current-avatar" class="avatar avatar-lg">A</div>
+          <div class="spotlight-info">
+            <div class="spotlight-label">Na tahu</div>
+            <h1 id="current-player-name" class="spotlight-name">—</h1>
+          </div>
+          <div class="next-player-chip">
+            <span>Další</span>
+            <strong id="next-player-name">—</strong>
+          </div>
+        </div>
+        <div class="spotlight-stats">
+          <div class="stat-pill is-done">
+            <span id="stat-completed" class="stat-val">0</span>
+            <span class="stat-lbl">Splněno</span>
+          </div>
+          <div id="stat-shots-pill" class="stat-pill is-shots">
+            <span id="stat-shots" class="stat-val">0</span>
+            <span id="stat-shots-label" class="stat-lbl">Panáky</span>
+          </div>
+          <div id="stat-life-pill" class="stat-pill is-life-on">
+            <span id="stat-life" class="stat-val">♥ 1</span>
+            <span id="stat-life-label" class="stat-lbl">Přeskočení</span>
+          </div>
+          <div id="stat-reroll-pill" class="stat-pill is-reroll-on">
+            <span id="stat-reroll" class="stat-val">↻ 3</span>
+            <span id="stat-reroll-label" class="stat-lbl">Protočení</span>
+          </div>
+        </div>
+      </div>
+
+      <article id="task-card" class="task-card">
+        <div class="task-meta">
+          <span id="task-level-badge" class="level-badge">Lehký</span>
+          <span id="task-penalty-badge" class="penalty-badge">Odmítnutí: 0,5 panáku</span>
+        </div>
+        <p id="task-text" class="task-text">—</p>
+        <div class="task-foot">
+          <button type="button" id="btn-reroll-task" class="reroll-btn">
+            <span>↻ Protočit otázku</span>
+            <span id="btn-reroll-sub" class="reroll-sub">3/3</span>
+          </button>
+        </div>
+      </article>
+
+      <div class="action-deck">
+        <button type="button" id="btn-complete" class="btn btn-action-done">
+          ✓ Splněno
+        </button>
+        <div class="action-row-2">
+          <button type="button" id="btn-refuse" class="btn btn-action-refuse">
+            <span>Odmítnout</span>
+            <span id="btn-refuse-sub" class="btn-sublabel">+0,5 panáku</span>
+          </button>
+          <button type="button" id="btn-skip" class="btn btn-action-skip">
+            <span>♥ Přeskočit</span>
+            <span id="btn-skip-sub" class="btn-sublabel">Použít život</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shrnutí dohrané hry -->
+    <section id="view-finished" class="view" hidden>
+      <div class="winner-hero">
+        <div class="winner-crown">🏆</div>
+        <div class="winner-title">Hra ukončena a uložena</div>
+        <h1 id="finished-winner-names" class="winner-names">—</h1>
+        <p id="finished-meta" class="winner-meta">—</p>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Konečné pořadí</h2>
+        </div>
+        <div id="finished-scoreboard" class="scoreboard-list"></div>
+      </div>
+
+      <div class="footer-stack">
+        <button type="button" id="btn-play-again-same" class="btn btn-primary btn-primary-lg">
+          Hrát znovu se stejnými hráči
+        </button>
+        <button type="button" id="btn-back-to-setup" class="btn btn-secondary">
+          Upravit hráče / Nová hra
+        </button>
+        <button type="button" id="btn-open-history-finished" class="btn btn-ghost">
+          Zobrazit historii her
+        </button>
+      </div>
+    </section>
+
+    <!-- Historie dohraných her -->
+    <section id="view-history" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Historie her</h1>
+        <button type="button" id="btn-close-history" class="btn btn-secondary" style="min-height: 40px; padding: 0 14px;">
+          Zpět
+        </button>
+      </header>
+
+      <div id="history-list" class="history-list"></div>
+
+      <div id="history-empty" class="card empty-state" hidden>
+        <div class="empty-state-icon">📜</div>
+        <p>Zatím tu není žádná dohraná hra. Až jednu ukončíš, objeví se přesně tady.</p>
+      </div>
+
+      <div id="history-danger-zone" class="footer-stack" hidden>
+        <button type="button" id="btn-hold-clear-history" class="hold-btn" data-hold-action="clear-history">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro smazání celé historie</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: tlačítko drž 2 sekundy.</p>
+      </div>
+    </section>
+
+    <!-- Podstránka: Pravidla -->
+    <section id="view-rules" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Pravidla hry</h1>
+        <button type="button" id="btn-close-rules" class="btn btn-secondary subview-back-btn">
+          Zpět
+        </button>
+      </header>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">1. Průběh hry</h2>
+        <p class="rules-detail-text">
+          Zadejte jména alespoň 2 hráčů (skvěle funguje třeba v 7 lidech) a spusťte hru. Hráči se střídají po jednom stále dokola podle zadaného pořadí a na každém tahu dostane hráč na tahu jeden úkol.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">2. Cyklus obtížností po celých kolech</h2>
+        <p class="rules-detail-text">
+          V každém kole dostanou <strong>všichni hráči stejnou obtížnost</strong>. Teprve až se vystřídají všichni, posune se úroveň na další krok cyklu:
+        </p>
+        <div class="rules-cycle-list">
+          <div class="rules-cycle-row easy">
+            <strong>1. a 2. kolo · Lehký úkol</strong>
+            <span>Odmítnutí = 0,5 panáku (2 půlky = 1 celý)</span>
+          </div>
+          <div class="rules-cycle-row medium">
+            <strong>3. a 4. kolo · Střední úkol</strong>
+            <span>Odmítnutí = 1 panák</span>
+          </div>
+          <div class="rules-cycle-row hard">
+            <strong>5. kolo · Těžký úkol</strong>
+            <span>Odmítnutí = 2 panáky</span>
+          </div>
+        </div>
+        <p class="rules-detail-text">
+          Po 5. kole (těžkém pro všechny) se cyklus zase vrátí od 6. kola na první lehký úkol.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">3. Možnosti v každém tahu</h2>
+        <ul class="rules-bullet-list">
+          <li><strong>Splněno:</strong> hráč úkol zvládl, přičte se mu <code>+1 splněný úkol</code> a hra pokračuje na dalšího hráče.</li>
+          <li><strong>Odmítnout:</strong> hráč úkol nechce plnit, přičtou se mu panáky podle aktuální obtížnosti (0,5 / 1 / 2) a tah končí. U lehkých úkolů se ukládají půlky — jakmile hráč nasbírá <strong>dvě půlky</strong>, vyskočí upozornění <strong>„Dáváš panák!“</strong> a přičte se 1 celý panák.</li>
+          <li><strong>Přeskočit (1 život):</strong> každý hráč má <strong>1 život na celou hru</strong>, kterým může úkol přeskočit úplně bez pití. <strong class="warn-text">Pozor: přeskočení nelze použít u těžkého úkolu!</strong></li>
+          <li><strong>Protočit otázku (3 životy):</strong> každý hráč má <strong>3 životy</strong> na výměnu úkolu za jiný ze stejné úrovně náročnosti. Po vyčerpání už otázku protočit nemůže.</li>
+        </ul>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">4. Statistiky a vyhodnocení</h2>
+        <p class="rules-detail-text">
+          U každého hráče aplikace počítá splněné úkoly, vypité panáky, stav života na přeskočení (0/1 nebo 1/1) a zbývající životy na protočení (0/3 až 3/3). V žebříčku vyhrává hráč s nejvíce splněnými úkoly; při shodě rozhoduje nižší počet panáků a následně nevyužitý život na přeskočení.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">5. Zpět, ukládání a pojistky</h2>
+        <ul class="rules-bullet-list">
+          <li><strong>Zpět:</strong> vrátí poslední akci (splnění, odmítnutí, přeskočení i protočení otázky) včetně skóre a životů.</li>
+          <li><strong>Automatické ukládání:</strong> rozehraná hra i historie se ukládají do prohlížeče (<code>localStorage</code>). Po zavření a znovuotevření se vrátíš přímo do hry.</li>
+          <li><strong>Historie večerů:</strong> po ukončení hry z menu se uloží datum, hráči, panáky i splněné úkoly.</li>
+          <li><strong>Pojistka proti překliku:</strong> reset hry i smazání celé historie vyžadují podržení tlačítka na <strong>2 sekundy</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Podstránka: Seznam všech úkolů -->
+    <section id="view-tasks" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Seznam úkolů</h1>
+        <button type="button" id="btn-close-tasks" class="btn btn-secondary subview-back-btn">
+          Zpět
+        </button>
+      </header>
+
+      <div class="task-filter-bar" role="tablist" aria-label="Filtrovat úkoly podle náročnosti">
+        <button type="button" class="task-filter-btn is-active" data-task-filter="all">Vše</button>
+        <button type="button" class="task-filter-btn easy" data-task-filter="easy">Lehké</button>
+        <button type="button" class="task-filter-btn medium" data-task-filter="medium">Střední</button>
+        <button type="button" class="task-filter-btn hard" data-task-filter="hard">Těžké</button>
+      </div>
+
+      <div id="tasks-catalog" class="tasks-catalog"></div>
+    </section>
+  </div>
+
+  <!-- Sheet: Skóre hráčů -->
+  <div id="modal-scores" class="modal-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="scores-sheet-title">
+      <div class="sheet-header">
+        <h2 id="scores-sheet-title" class="sheet-title">Stav hráčů</h2>
+        <button type="button" class="sheet-close" data-close-modal="modal-scores" aria-label="Zavřít">×</button>
+      </div>
+      <div class="sort-toggle">
+        <button type="button" class="sort-btn is-active" data-sort="order">Pořadí tahů</button>
+        <button type="button" class="sort-btn" data-sort="rank">Podle skóre</button>
+      </div>
+      <div id="scores-list" class="scoreboard-list"></div>
+    </div>
+  </div>
+
+  <!-- Sheet: Menu hry -->
+  <div id="modal-menu" class="modal-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-sheet-title">
+      <div class="sheet-header">
+        <h2 id="menu-sheet-title" class="sheet-title">Menu hry</h2>
+        <button type="button" class="sheet-close" data-close-modal="modal-menu" aria-label="Zavřít">×</button>
+      </div>
+
+      <button type="button" id="btn-finish-game" class="btn btn-primary">
+        🏁 Ukončit a uložit do historie
+      </button>
+      <button type="button" id="btn-open-history-menu" class="btn btn-secondary">
+        📜 Historie dohraných her
+        <span id="menu-history-badge" class="count-badge">0</span>
+      </button>
+      <button type="button" id="btn-open-rules-menu" class="btn btn-secondary">
+        📖 Pravidla hry
+      </button>
+      <button type="button" id="btn-open-tasks-menu" class="btn btn-secondary">
+        🎯 Seznam všech úkolů
+      </button>
+      <a href="../../index.html" class="btn btn-ghost menu-hub-link">
+        ← Zpět na výběr her
+      </a>
+
+      <div class="sheet-divider"></div>
+
+      <div class="danger-zone">
+        <button type="button" id="btn-hold-reset" class="hold-btn" data-hold-action="reset-game">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro reset / novou hru</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: drž 2 s pro návrat na zadání hráčů bez uložení hry.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Dáváš panák! (po 2 půlkách) -->
+  <div id="modal-shot-alert" class="modal-backdrop modal-backdrop-center" hidden>
+    <div class="shot-alert-card" role="alertdialog" aria-modal="true" aria-labelledby="shot-alert-title">
+      <div class="shot-alert-icon" aria-hidden="true">🥃</div>
+      <div id="shot-alert-player" class="shot-alert-player" hidden>
+        <span id="shot-alert-avatar" class="avatar">?</span>
+        <span id="shot-alert-name">—</span>
+      </div>
+      <h2 id="shot-alert-title" class="shot-alert-title">Dáváš panák!</h2>
+      <p id="shot-alert-text" class="shot-alert-text">Nasbíral/a jsi 2 půlky — dává se celý panák.</p>
+      <button type="button" id="btn-close-shot-alert" class="btn shot-alert-btn" data-close-modal="modal-shot-alert">
+        Na zdraví!
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../shared/players.js"></script>
+  <script src="tasks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
