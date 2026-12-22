@@ -15,79 +15,40 @@
       <p class="hub-subtitle">Vyber si hru, kterou chcete dnes hrát. Vše běží offline přímo v prohlížeči.</p>
     </header>
 
-    <main class="games-grid" aria-label="Dostupné hry">
-      <!-- Hra 1: NO LIMITS -->
-      <a href="games/no-limits/index.html" class="game-card is-playable game-card-nolimits" id="card-no-limits">
-        <div class="game-card-top">
-          <div class="game-icon" aria-hidden="true">🔥</div>
-          <span class="game-status-badge" id="status-no-limits">Připraveno</span>
-        </div>
-
-        <div class="game-card-body">
-          <h2 class="game-title">NO LIMITS</h2>
-          <p class="game-desc">
-            Úkoly po celých kolech v cyklu 2× lehký, 2× střední a 1× těžký. Každý hráč má svou barvu, půlpanáky, život na přeskočení i 3 protočení.
-          </p>
-        </div>
-
-        <div class="game-tags">
-          <span class="game-tag">2–20 hráčů</span>
-          <span class="game-tag">½ / 1 / 2 panáky</span>
-          <span class="game-tag">Historie her</span>
-        </div>
-
-        <div class="game-cta" id="cta-no-limits">
-          <span>Otevřít hru</span>
-          <span class="game-cta-arrow" aria-hidden="true">→</span>
-        </div>
-      </a>
-
-      <!-- Hra 2: IMPOSTOR -->
-      <a href="games/impostor/index.html" class="game-card is-playable game-card-impostor" id="card-impostor">
-        <div class="game-card-top">
-          <div class="game-icon" aria-hidden="true">🕵️</div>
-          <span class="game-status-badge" id="status-impostor">Připraveno</span>
-        </div>
-
-        <div class="game-card-body">
-          <h2 class="game-title">IMPOSTOR</h2>
-          <p class="game-desc">
-            Tajné předání mobilu, jedno slovo z tématu (hospoda, dovolená, škola, filmy) a hledání impostora. Sdílení hráči včetně režimu abstinenta.
-          </p>
-        </div>
-
-        <div class="game-tags">
-          <span class="game-tag">3–20 hráčů</span>
-          <span class="game-tag">Pass &amp; play</span>
-          <span class="game-tag">Alkohol / Abstinent</span>
-        </div>
-
-        <div class="game-cta game-cta-impostor" id="cta-impostor">
-          <span>Otevřít hru</span>
-          <span class="game-cta-arrow" aria-hidden="true">→</span>
-        </div>
-      </a>
-
-      <!-- Místo pro další hry -->
-      <div class="game-card is-placeholder game-card-wide-placeholder" aria-disabled="true">
-        <div class="game-card-top">
-          <div class="game-icon is-muted" aria-hidden="true">＋</div>
-          <span class="game-status-badge is-muted">Brzy</span>
-        </div>
-        <div class="game-card-body">
-          <h2 class="game-title">Další hra</h2>
-          <p class="game-desc">
-            Připravené místo pro další párty hru ve vlastní složce uvnitř <code>games/</code> — sdílený seznam hráčů je připravený pro všechny hry.
-          </p>
+    <!-- Trvalý banner pro rozehraného Assassina na pozadí večera -->
+    <a href="games/assassin/index.html" id="assassin-bg-banner" class="assassin-live-banner" hidden>
+      <div class="assassin-live-info">
+        <span class="assassin-live-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Assassin běží na pozadí večera</strong>
+          <small id="assassin-live-meta">Tajné cíle jsou uložené — klepni pro návrat</small>
         </div>
       </div>
-    </main>
+      <span class="assassin-live-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <!-- Filtr podle režimu her (pole modes v katalogu) -->
+    <nav class="mode-filter-bar" aria-label="Filtrovat hry podle režimu">
+      <button type="button" class="filter-pill is-active" data-mode-filter="all" aria-pressed="true">
+        Vše
+      </button>
+      <button type="button" class="filter-pill" data-mode-filter="solo" aria-pressed="false">
+        Sólo
+      </button>
+      <button type="button" class="filter-pill" data-mode-filter="team" aria-pressed="false">
+        Týmy
+      </button>
+    </nav>
+
+    <main id="games-grid" class="games-grid" aria-label="Dostupné hry"></main>
+    <p id="games-empty" class="games-empty" hidden>Pro tento filtr zatím není žádná hra.</p>
 
     <footer class="hub-footer">
       <p>Rozehrané hry i historie se ukládají automaticky v tomto zařízení (<code>localStorage</code>).</p>
     </footer>
   </div>
 
+  <script src="games/shared/catalog.js"></script>
   <script src="hub.js"></script>
 </body>
 </html>

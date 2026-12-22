@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0f1b" />
+  <title>ASSASSIN — Párty hra</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-view="setup">
+  <div class="player-color-ribbon" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Nastavení lovu -->
+    <section id="view-setup" class="view">
+      <div class="setup-topbar">
+        <a href="../../index.html" class="hub-back-link" aria-label="Zpět na výběr her">
+          <span aria-hidden="true">←</span>
+          <span>Hry</span>
+        </a>
+        <div class="dropdown-wrap">
+          <button
+            type="button"
+            id="btn-setup-dropdown"
+            class="dropdown-trigger"
+            aria-expanded="false"
+            aria-controls="setup-dropdown-panel"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <span>Menu</span>
+            <span class="dropdown-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <div id="setup-dropdown-panel" class="dropdown-panel" hidden>
+            <button type="button" id="btn-open-history-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📜</span>
+              <span class="dropdown-item-text">
+                <strong>Historie lovů</strong>
+                <small>Dokončené večery a rozdané tresty</small>
+              </span>
+              <span id="setup-history-badge" class="count-badge">0</span>
+            </button>
+            <button type="button" id="btn-open-stats-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📊</span>
+              <span class="dropdown-item-text">
+                <strong>Statistiky hráčů</strong>
+                <small>Splněné kontrakty, výhry i tresty</small>
+              </span>
+            </button>
+            <button type="button" id="btn-open-rules-setup" class="dropdown-item">
+              <span class="dropdown-item-icon" aria-hidden="true">📖</span>
+              <span class="dropdown-item-text">
+                <strong>Pravidla</strong>
+                <small>Jak funguje tajný lov na pozadí</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <header class="setup-header">
+        <div class="brand-mark">ASSASSIN</div>
+        <p class="brand-subtitle">Tajný lov běžící na pozadí celého dne nebo večera. Hrajte ostatní hry a pak lov vyhodnoťte.</p>
+      </header>
+
+      <!-- Nastavení -->
+      <div class="card settings-card">
+        <div class="section-head">
+          <h2 class="section-title">Nastavení lovu</h2>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Režim lovu</div>
+          <div class="segmented-2">
+            <button type="button" class="seg-btn is-active" data-mode="chain">Řetěz (1 úkol)</button>
+            <button type="button" class="seg-btn" data-mode="elimination">Vyřazování</button>
+          </div>
+          <div id="mode-hint" class="setting-hint">
+            Nikdo nevypadává předčasně — každý má za večer svůj tajný kontrakt na jiného hráče.
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Balíček tajných úkolů</div>
+          <div id="pack-pills" class="pill-grid"></div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Velikost trestu (neúspěch / vyřazení)</div>
+          <div class="segmented-3">
+            <button type="button" class="seg-btn" data-penalty-halves="1">½ panáku</button>
+            <button type="button" class="seg-btn is-active" data-penalty-halves="2">1 panák</button>
+            <button type="button" class="seg-btn" data-penalty-halves="4">2 panáky</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Trest pro abstinenta</div>
+          <div class="segmented-3">
+            <button type="button" class="seg-btn is-active" data-abstinent-penalty="nealko">Nealko</button>
+            <button type="button" class="seg-btn" data-abstinent-penalty="sharp">Ostrý shot</button>
+            <button type="button" class="seg-btn" data-abstinent-penalty="curse">Prokletí</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sdílení hráči -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Hráči (sdílený seznam)</h2>
+            <p class="section-sub">Klepni na štítek pro přepnutí alkohol / abstinent</p>
+          </div>
+          <span id="setup-player-count" class="count-badge">0 hráčů</span>
+        </div>
+
+        <form id="player-form" class="player-form" autocomplete="off">
+          <input
+            id="player-name-input"
+            class="text-input"
+            type="text"
+            maxlength="24"
+            placeholder="Jméno hráče (např. Jana)"
+            aria-label="Jméno hráče"
+          />
+          <button type="submit" class="btn btn-add">Přidat</button>
+        </form>
+        <p id="setup-error" class="inline-error" hidden></p>
+
+        <ul id="setup-player-list" class="player-list"></ul>
+        <p id="setup-empty-hint" class="empty-hint">
+          Přidej aspoň 3 hráče (seznam se automaticky sdílí napříč všemi hrami).
+        </p>
+      </div>
+
+      <div class="setup-footer">
+        <button type="button" id="btn-start-hunt" class="btn btn-primary btn-primary-lg" disabled>
+          Začít večer / lov
+        </button>
+      </div>
+    </section>
+
+    <!-- Pass-and-play tajné zobrazení kontraktu -->
+    <section id="view-reveal" class="view" hidden>
+      <header class="topbar">
+        <span id="reveal-progress-pill" class="turn-pill">Předávání · 1/5</span>
+        <div class="topbar-actions">
+          <button type="button" id="btn-cancel-single-reveal" class="icon-btn" hidden>
+            ← Přehled
+          </button>
+          <button type="button" id="btn-open-menu-reveal" class="icon-btn" aria-label="Menu lovu">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="player-spotlight">
+        <div class="spotlight-top">
+          <div id="reveal-avatar" class="avatar avatar-lg">A</div>
+          <div class="spotlight-info">
+            <div class="spotlight-label">Tajný kontrakt pro</div>
+            <h1 id="reveal-player-name" class="spotlight-name">—</h1>
+          </div>
+          <span id="reveal-abstinent-badge" class="mode-badge" hidden>🥤 Abstinent</span>
+        </div>
+      </div>
+
+      <!-- Krok 1: Skrytá karta -->
+      <article id="reveal-hidden-card" class="contract-card is-hidden">
+        <div class="role-icon" aria-hidden="true">🕶️</div>
+        <h2 class="role-title">Skrytý kontrakt</h2>
+        <p id="reveal-handover-text" class="role-desc">
+          Předej mobil hráči a zkontroluj, že se nikdo jiný nedívá na displej.
+        </p>
+      </article>
+
+      <!-- Krok 2: Odhalený cíl + úkol -->
+      <article id="reveal-shown-card" class="contract-card is-shown" hidden>
+        <div id="reveal-contract-badge" class="role-badge">Aktivní kontrakt</div>
+
+        <div id="reveal-target-box" class="target-box">
+          <div id="reveal-target-avatar" class="avatar avatar-lg">?</div>
+          <div>
+            <div class="target-box-label">Tvůj tajný cíl</div>
+            <div id="reveal-target-name" class="target-box-name">—</div>
+          </div>
+        </div>
+
+        <div class="mission-box">
+          <div class="mission-box-label">Skrytý úkol</div>
+          <p id="reveal-mission-text" class="mission-box-text">—</p>
+        </div>
+
+        <p id="reveal-tip-text" class="role-desc" style="font-size:0.84rem;">
+          Splň úkol nenápadně během večera. Pak ho můžeš označit na přehledu lovu.
+        </p>
+      </article>
+
+      <div class="action-deck">
+        <button type="button" id="btn-show-contract" class="btn btn-primary btn-primary-lg">
+          Ukázat pro hráče
+        </button>
+        <button type="button" id="btn-hide-next" class="btn btn-done-lg" hidden>
+          Skrýt a předat dál
+        </button>
+      </div>
+    </section>
+
+    <!-- Aktivní přehled lovu běžícího na pozadí -->
+    <section id="view-board" class="view" hidden>
+      <header class="topbar">
+        <a href="../../index.html" class="hub-back-link" aria-label="Přepnout hru v hubu">
+          <span aria-hidden="true">←</span>
+          <span>Hry</span>
+        </a>
+        <span id="board-mode-pill" class="turn-pill is-live">● Lov běží</span>
+        <div class="topbar-actions">
+          <button type="button" id="btn-board-undo" class="icon-btn" disabled title="Vrátit poslední krok" aria-label="Zpět">
+            ↶
+          </button>
+          <button type="button" id="btn-open-menu-board" class="icon-btn" aria-label="Menu lovu">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="bg-banner">
+        <div class="bg-banner-top">
+          <h2 class="bg-banner-title">Lov běží na pozadí večera</h2>
+          <span id="board-started-badge" class="count-badge is-live">Aktivní</span>
+        </div>
+        <p class="bg-banner-text">
+          Klidně přepněte na <strong>NO LIMITS</strong>, <strong>Impostora</strong> nebo <strong>Slovní štafetu</strong> — tajný okruh i průběh zůstanou uložené.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="summary-stats-grid">
+          <div class="stat-pill is-alive">
+            <span id="board-stat-active" class="stat-val">0</span>
+            <span class="stat-lbl">Aktivní</span>
+          </div>
+          <div class="stat-pill is-hits">
+            <span id="board-stat-hits" class="stat-val">0</span>
+            <span class="stat-lbl">Splněno</span>
+          </div>
+          <div class="stat-pill is-fail">
+            <span id="board-stat-fails" class="stat-val">0</span>
+            <span class="stat-lbl">Neúspěch / out</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Lovci (cíle jsou skryté)</h2>
+            <p class="section-sub">Klepni na „Kontrakt“ pro tajné připomenutí, nebo zaznamenej výsledek.</p>
+          </div>
+        </div>
+        <div id="board-hunter-list" class="hunter-list"></div>
+      </div>
+
+      <div class="footer-stack">
+        <button type="button" id="btn-finish-hunt" class="btn btn-primary btn-primary-lg">
+          Vyhodnotit konec večera
+        </button>
+        <div class="action-row-2">
+          <button type="button" id="btn-remind-all" class="btn btn-secondary">
+            ↻ Připomenout všem
+          </button>
+          <a href="../../index.html" class="btn btn-ghost">
+            ← Jiná hra
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finální vyhodnocení -->
+    <section id="view-result" class="view" hidden>
+      <div class="winner-hero">
+        <div id="result-icon" class="winner-crown" aria-hidden="true">🏆</div>
+        <div id="result-eyebrow" class="winner-title">Vyhodnocení lovu</div>
+        <h1 id="result-headline" class="winner-names">—</h1>
+        <p id="result-sub" class="winner-meta">—</p>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Odhalený okruh &amp; úkoly</h2>
+        </div>
+        <div id="result-recap-list" class="scoreboard-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Rozdané tresty</h2>
+        </div>
+        <div id="result-penalties-list" class="scoreboard-list"></div>
+      </div>
+
+      <div class="footer-stack">
+        <button type="button" id="btn-new-hunt" class="btn btn-primary btn-primary-lg">
+          ↻ Nový lov (nový okruh)
+        </button>
+        <button type="button" id="btn-undo-eval" class="btn btn-secondary">
+          ↶ Zpět (vrátit vyhodnocení)
+        </button>
+        <button type="button" id="btn-result-setup" class="btn btn-ghost">
+          Nastavení a hráči
+        </button>
+      </div>
+    </section>
+
+    <!-- Podstránka: Statistiky hráčů -->
+    <section id="view-stats" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Statistiky hráčů</h1>
+        <button type="button" id="btn-close-stats" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+      <div id="stats-list" class="scoreboard-list"></div>
+      <div id="stats-empty" class="card empty-state" hidden>
+        <div class="empty-state-icon">📊</div>
+        <p>Zatím nebyl dokončen žádný lov. Po prvním vyhodnocení tu uvidíš splněné kontrakty, výhry i tresty.</p>
+      </div>
+    </section>
+
+    <!-- Podstránka: Historie lovů -->
+    <section id="view-history" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Historie lovů</h1>
+        <button type="button" id="btn-close-history" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="card empty-state" hidden>
+        <div class="empty-state-icon">📜</div>
+        <p>Zatím tu není žádný dokončený lov.</p>
+      </div>
+      <div id="history-danger-zone" class="footer-stack" hidden>
+        <button type="button" id="btn-hold-clear-history" class="hold-btn">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro smazání celé historie</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: tlačítko drž 2 sekundy.</p>
+      </div>
+    </section>
+
+    <!-- Podstránka: Pravidla -->
+    <section id="view-rules" class="view" hidden>
+      <header class="subview-header">
+        <h1 class="subview-title">Pravidla · Assassin</h1>
+        <button type="button" id="btn-close-rules" class="btn btn-secondary subview-back-btn">Zpět</button>
+      </header>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">1. Tajný okruh na celý večer</h2>
+        <p class="rules-detail-text">
+          Po spuštění („Začít večer / lov“) aplikace sestaví uzavřený okruh — každý hráč má <strong>přesně 1 tajný cíl</strong> (nikdy sám sebe) a k němu skrytý úkol. Hra běží v <code>localStorage</code> na pozadí, takže můžete klidně přepínat do ostatních her.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">2. Tajné předávání (pass-and-play)</h2>
+        <p class="rules-detail-text">
+          Na začátku i kdykoliv během večera si hráč může svůj kontrakt připomenout tlačítkem <strong>Kontrakt</strong>. Vždy nejdřív uvidí neutrální obrazovku <em>„Ukázat pro [Jméno]“</em>, aby nedošlo k nechtěnému prozrazení.
+        </p>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">3. Řetěz vs. Vyřazování</h2>
+        <ul class="rules-bullet-list">
+          <li><strong>Řetěz (1 úkol):</strong> nikdo nevypadává předčasně. Každý se snaží splnit svůj úkol; kdo ho nezvládne nebo je odhalen, dostane trest.</li>
+          <li><strong>Vyřazování:</strong> splněním úkolu vyřadíš svůj cíl (dostane trest) a <strong>převezmeš jeho cíl</strong> s novým úkolem. Vyhrává poslední přeživší lovec!</li>
+        </ul>
+      </div>
+
+      <div class="card rules-detail-card">
+        <h2 class="rules-detail-title">4. Zpět, abstinenti a historie</h2>
+        <p class="rules-detail-text">
+          Každé potvrzení splnění, neúspěchu i finální vyhodnocení lze vrátit tlačítkem <strong>↶ Zpět</strong>. Tresty se automaticky počítají podle režimu hráče (<strong>🥃 Alkohol</strong> / <strong>🥤 Abstinent</strong>) ze sdíleného seznamu hráčů.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sheet: Potvrzení splnění / neúspěchu -->
+  <div id="modal-confirm-action" class="modal-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-action-title">
+      <div class="sheet-header">
+        <h2 id="confirm-action-title" class="sheet-title">Potvrdit akci</h2>
+        <button type="button" class="sheet-close" data-close-modal="modal-confirm-action" aria-label="Zavřít">×</button>
+      </div>
+      <p id="confirm-action-desc" class="section-sub" style="margin-top:-4px;">—</p>
+      <button type="button" id="btn-confirm-action-yes" class="btn btn-done-lg">Potvrdit</button>
+      <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm-action">Zrušit</button>
+    </div>
+  </div>
+
+  <!-- Sheet: Menu během hry -->
+  <div id="modal-game-menu" class="modal-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
+      <div class="sheet-header">
+        <h2 id="game-menu-title" class="sheet-title">Menu · Assassin</h2>
+        <button type="button" class="sheet-close" data-close-modal="modal-game-menu" aria-label="Zavřít">×</button>
+      </div>
+
+      <button type="button" id="btn-open-history-menu" class="btn btn-secondary">
+        📜 Historie lovů
+        <span id="menu-history-badge" class="count-badge">0</span>
+      </button>
+      <button type="button" id="btn-open-stats-menu" class="btn btn-secondary">
+        📊 Statistiky hráčů
+      </button>
+      <button type="button" id="btn-open-rules-menu" class="btn btn-secondary">
+        📖 Pravidla hry
+      </button>
+      <a href="../../index.html" class="btn btn-ghost menu-hub-link">
+        ← Přepnout hru (lov zůstane běžet)
+      </a>
+
+      <div class="sheet-divider"></div>
+
+      <div class="danger-zone">
+        <button type="button" id="btn-hold-abort-hunt" class="hold-btn">
+          <span class="hold-fill"></span>
+          <span class="hold-label">Podrž 2 s pro ukončení bez uložení</span>
+        </button>
+        <p class="danger-hint">Pojistka proti překliku: smaže jen aktuální lov, historie zůstane.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../shared/players.js"></script>
+  <script src="tasks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
